@@ -1,0 +1,20 @@
+# Local configuration & generated secrets
+.env
+.env.*
+!.env.example
+.state/
+frontend/config.js
+
+# Local planning & datasets
+docs/IMPLEMENTATION_PLAN.md
+data/
+
+# Build & system artifacts
+*.zip
+*.tar.gz
+*.pem
+*.key
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store

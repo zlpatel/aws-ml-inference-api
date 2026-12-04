@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Bootstrap private S3 storage for ML training data, model artifacts, and Lambda deployment packages.
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: ml-inference-capstone
+    AllowedPattern: '^(?!.*(aws|amazon|cognito))[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$'
+    ConstraintDescription: Must be 3-30 lowercase alphanumeric/hyphen chars and must not contain aws, amazon, or cognito.
+  Environment:
+    Type: String
+    Default: capstone-dev
+    AllowedPattern: '^[a-z0-9-]{2,24}$'
+  UniqueSuffix:
+    Type: String
+    AllowedPattern: '^[a-f0-9]{8}$'
+    ConstraintDescription: Must be an 8-character lowercase hex suffix.
+
+Resources:
+  MLArtifactsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "${ProjectName}-ml-artifacts-${UniqueSuffix}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Environment
+          Value: !Ref Environment
+        - Key: ManagedBy
+          Value: aws-cli
+
+  MLArtifactsBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MLArtifactsBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt MLArtifactsBucket.Arn
+              - !Sub "${MLArtifactsBucket.Arn}/*"
+            Condition:
+              Bool:
+                "aws:SecureTransport": false
+
+Outputs:
+  ArtifactsBucketName:
+    Description: Private S3 bucket for ML datasets, model artifacts, and Lambda packages
+    Value: !Ref MLArtifactsBucket
+  ArtifactsBucketArn:
+    Description: ARN of the ML artifacts S3 bucket
+    Value: !GetAtt MLArtifactsBucket.Arn

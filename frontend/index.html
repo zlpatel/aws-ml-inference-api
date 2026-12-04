@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AWS ML Sentiment Inference</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Sentiment Inference API</h1>
+        <p class="subtitle">API Gateway JWT &rarr; Private VPC Lambda &rarr; PrivateLink &rarr; SageMaker BlazingText</p>
+      </div>
+      <div class="auth-controls">
+        <span id="auth-status" class="status-pill" aria-live="polite">Signed out</span>
+        <button id="sign-in-btn" type="button" class="btn btn-primary">Sign In</button>
+        <button id="sign-out-btn" type="button" class="btn btn-secondary" hidden>Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="config-banner" class="banner banner-warning" role="alert" hidden>
+      <strong>Configuration missing:</strong> Deploy the stack via <code>scripts/deploy.sh</code> to generate <code>config.js</code>.
+    </section>
+
+    <section id="suspended-banner" class="banner banner-paused" role="status" hidden>
+      <strong>Service Paused (Cost-Saving Mode):</strong> The inference endpoint and PrivateLink interface are suspended (HTTP 503). Run <code>scripts/deploy.sh --resume-cost-only</code> to resume.
+    </section>
+
+    <section id="error-banner" class="banner banner-error" role="alert" aria-live="assertive" hidden></section>
+
+    <section class="card" aria-labelledby="analyze-heading">
+      <h2 id="analyze-heading">Analyze Text Sentiment</h2>
+      <p class="helper-text">Sign in with Cognito (or Google IdP if enabled) to send an authenticated <code>POST /predict</code> request.</p>
+
+      <div class="sample-row" aria-label="Sample text presets">
+        <span class="sample-label">Samples:</span>
+        <button type="button" class="btn btn-chip" data-sample="positive">Positive</button>
+        <button type="button" class="btn btn-chip" data-sample="negative">Negative</button>
+        <button type="button" class="btn btn-chip" data-sample="mixed">Nuanced</button>
+      </div>
+
+      <form id="predict-form" novalidate>
+        <label for="review-input" class="field-label">Input Text</label>
+        <textarea
+          id="review-input"
+          name="text"
+          rows="5"
+          maxlength="2000"
+          placeholder="Enter a review or feedback snippet (up to 2,000 characters)..."
+          required
+        ></textarea>
+
+        <div class="form-footer">
+          <span id="char-count" class="char-count">0 / 2000</span>
+          <button id="submit-btn" type="submit" class="btn btn-primary">Analyze Sentiment</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result-card" class="card" aria-labelledby="result-heading" aria-live="polite" hidden>
+      <div class="result-header">
+        <h2 id="result-heading">Prediction Result</h2>
+        <span id="sentiment-badge" class="sentiment-badge">--</span>
+      </div>
+
+      <div class="metric-row">
+        <span>Confidence</span>
+        <strong id="confidence-value">0%</strong>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="confidence-bar" class="progress-fill"></div>
+      </div>
+
+      <dl class="meta-grid">
+        <div>
+          <dt>Latency</dt>
+          <dd id="latency-value">-- ms</dd>
+        </div>
+        <div>
+          <dt>Raw Label</dt>
+          <dd id="raw-label-value">--</dd>
+        </div>
+        <div>
+          <dt>Request ID</dt>
+          <dd id="request-id-value">--</dd>
+        </div>
+      </dl>
+
+      <details class="raw-details">
+        <summary>Raw JSON Response</summary>
+        <pre id="raw-json-output"></pre>
+      </details>
+    </section>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

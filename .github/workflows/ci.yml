@@ -1,0 +1,37 @@
+name: Offline CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lint and template tools
+        run: python -m pip install --no-cache-dir boto3 cfn-lint PyYAML
+
+      - name: Lint CloudFormation templates
+        run: cfn-lint infra/storage.yaml infra/app.yaml
+
+      - name: Lint shell scripts
+        run: shellcheck scripts/*.sh scripts/lib/*.sh tests/test_common.sh tests/test_endpoint.sh
+
+      - name: Run Python unit and template tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Run shell helper tests
+        run: bash tests/test_common.sh
+
+      - name: Run endpoint lifecycle tests
+        run: bash tests/test_endpoint.sh
+
+      - name: Run secret and PII hygiene scan
+        run: bash scripts/verify.sh --secrets-only

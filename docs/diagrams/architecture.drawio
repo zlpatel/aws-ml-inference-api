@@ -12,22 +12,22 @@
 
         <!-- Title Banner -->
         <mxCell id="title" value="&lt;b&gt;AWS Machine Learning Inference API — Reference Architecture&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size: 12px; color: #545B64;&quot;&gt;Private 2-AZ VPC (Zero NAT GW) · PrivateLink · Cognito PKCE + API Gateway JWT · CloudFront OAC · SageMaker BlazingText Serverless&lt;/font&gt;" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=18;fontColor=#232F3E;" vertex="1" parent="1">
-          <mxGeometry x="30" y="18" width="1400" height="55" as="geometry" />
+          <mxGeometry x="25" y="18" width="1420" height="55" as="geometry" />
         </mxCell>
 
         <!-- Legend -->
         <mxCell id="legend" value="&lt;b&gt;Traffic Legend&lt;/b&gt;&lt;br&gt;&lt;font color=&quot;#0969DA&quot;&gt;&#x2501;&#x2501;&#x25B6; Real-Time Inference &amp;amp; Auth&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#248814&quot;&gt;&#x2501;&#x2501;&#x25B6; Training &amp;amp; Artifact Flow&lt;/font&gt;&lt;br&gt;&lt;font color=&quot;#DD344C&quot;&gt;&#x2504;&#x2504;&#x25B6; IAM / Logs / Security Boundaries&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8F9FA;strokeColor=#D5DBDB;align=left;verticalAlign=top;spacing=10;fontSize=11;fontColor=#232F3E;" vertex="1" parent="1">
-          <mxGeometry x="25" y="95" width="195" height="105" as="geometry" />
+          <mxGeometry x="15" y="95" width="220" height="98" as="geometry" />
         </mxCell>
 
-        <!-- Client Browser -->
+        <!-- Client Browser (horizontally aligned with API Gateway) -->
         <mxCell id="user_browser" value="User / Browser&#xa;(Static SPA Client)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3E;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.user;" vertex="1" parent="1">
-          <mxGeometry x="85" y="395" width="68" height="68" as="geometry" />
+          <mxGeometry x="75" y="395" width="68" height="68" as="geometry" />
         </mxCell>
 
         <!-- AWS Cloud Boundary -->
         <mxCell id="aws_cloud" value="AWS Cloud" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;container=1;dropTarget=1;" vertex="1" parent="1">
-          <mxGeometry x="240" y="85" width="1645" height="1005" as="geometry" />
+          <mxGeometry x="250" y="85" width="1645" height="1005" as="geometry" />
         </mxCell>
 
         <!-- AWS Region Boundary -->
@@ -35,78 +35,78 @@
           <mxGeometry x="20" y="40" width="1605" height="945" as="geometry" />
         </mxCell>
 
-        <!-- Edge & API Column -->
+        <!-- Edge & Auth Column -->
         <mxCell id="cognito" value="Amazon Cognito&#xa;Hosted UI (PKCE ID Token)&#xa;+ Optional Google IdP" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cognito;" vertex="1" parent="aws_region">
-          <mxGeometry x="205" y="95" width="68" height="68" as="geometry" />
-        </mxCell>
-
-        <mxCell id="cloudfront" value="Amazon CloudFront&#xa;OAC + HSTS / CSP Headers&#xa;(HTTPS Edge)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="aws_region">
-          <mxGeometry x="45" y="305" width="68" height="68" as="geometry" />
+          <mxGeometry x="205" y="90" width="68" height="68" as="geometry" />
         </mxCell>
 
         <mxCell id="api_gw" value="Amazon API Gateway&#xa;HTTP API v2 (POST /predict)&#xa;JWT Authorizer + 10rps Cap" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.api_gateway;" vertex="1" parent="aws_region">
-          <mxGeometry x="205" y="305" width="68" height="68" as="geometry" />
+          <mxGeometry x="205" y="270" width="68" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cloudfront" value="Amazon CloudFront&#xa;OAC + HSTS / CSP Headers&#xa;(HTTPS Edge)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#8C4FFF;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;" vertex="1" parent="aws_region">
+          <mxGeometry x="45" y="455" width="68" height="68" as="geometry" />
         </mxCell>
 
         <mxCell id="s3_webui" value="Amazon S3 (Web UI)&#xa;Private + AES256 + HTTPS-Only&#xa;(CloudFront OAC Only)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#3F8624;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="aws_region">
-          <mxGeometry x="45" y="545" width="68" height="68" as="geometry" />
+          <mxGeometry x="45" y="655" width="68" height="68" as="geometry" />
         </mxCell>
 
         <!-- Private VPC Boundary -->
         <mxCell id="vpc" value="Private VPC (10.20.0.0/16 — Zero Internet Gateway, Zero NAT Gateway)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=12;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc;strokeColor=#8C4FFF;fillColor=#FAFAFC;verticalAlign=top;align=left;spacingLeft=30;fontColor=#8C4FFF;dashed=0;container=1;dropTarget=1;" vertex="1" parent="aws_region">
-          <mxGeometry x="355" y="55" width="905" height="695" as="geometry" />
+          <mxGeometry x="355" y="45" width="915" height="705" as="geometry" />
         </mxCell>
 
         <!-- Availability Zone 1 -->
         <mxCell id="az1" value="Availability Zone 1 — PrivateSubnet1 (10.20.1.0/24)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_availability_zone;strokeColor=#147EBA;fillColor=#F0F8FA;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;container=1;dropTarget=1;" vertex="1" parent="vpc">
-          <mxGeometry x="25" y="45" width="855" height="305" as="geometry" />
+          <mxGeometry x="30" y="55" width="855" height="300" as="geometry" />
         </mxCell>
 
         <!-- Security Groups inside AZ1 -->
         <mxCell id="sg_lambda" value="sg-lambda (Egress 443 -> sg-vpce)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#DD344C;fillColor=#FFF8F8;verticalAlign=top;align=left;spacingLeft=28;fontColor=#DD344C;dashed=1;container=1;dropTarget=1;" vertex="1" parent="az1">
-          <mxGeometry x="20" y="40" width="245" height="240" as="geometry" />
+          <mxGeometry x="20" y="38" width="240" height="240" as="geometry" />
         </mxCell>
 
         <mxCell id="lambda_fn" value="AWS Lambda (PredictFunction)&#xa;Python 3.12 · shared text_norm.py&#xa;503 Cost-Pause Gate" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="sg_lambda">
-          <mxGeometry x="88" y="75" width="68" height="68" as="geometry" />
+          <mxGeometry x="86" y="72" width="68" height="68" as="geometry" />
         </mxCell>
 
         <mxCell id="sg_vpce" value="sg-vpce (Ingress 443 &lt;- sg-lambda)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#DD344C;fillColor=#FFF8F8;verticalAlign=top;align=left;spacingLeft=28;fontColor=#DD344C;dashed=1;container=1;dropTarget=1;" vertex="1" parent="az1">
-          <mxGeometry x="295" y="40" width="255" height="240" as="geometry" />
+          <mxGeometry x="295" y="38" width="255" height="240" as="geometry" />
         </mxCell>
 
         <mxCell id="privatelink_ep" value="PrivateLink Interface Endpoint&#xa;com.amazonaws.&lt;region&gt;.sagemaker.runtime&#xa;(Conditional: EnableInferenceNetwork)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.privatelink;" vertex="1" parent="sg_vpce">
-          <mxGeometry x="93" y="75" width="68" height="68" as="geometry" />
+          <mxGeometry x="93" y="72" width="68" height="68" as="geometry" />
         </mxCell>
 
         <mxCell id="sg_train" value="sg-sagemaker-train (Egress 443 -> S3 PL)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;strokeColor=#DD344C;fillColor=#FFF8F8;verticalAlign=top;align=left;spacingLeft=28;fontColor=#DD344C;dashed=1;container=1;dropTarget=1;" vertex="1" parent="az1">
-          <mxGeometry x="580" y="40" width="255" height="240" as="geometry" />
+          <mxGeometry x="585" y="38" width="250" height="240" as="geometry" />
         </mxCell>
 
         <mxCell id="sagemaker_train" value="SageMaker Training Job&#xa;BlazingText (ml.c5.xlarge)&#xa;VpcConfig + EnableNetworkIsolation" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#01A88D;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;" vertex="1" parent="sg_train">
-          <mxGeometry x="93" y="75" width="68" height="68" as="geometry" />
+          <mxGeometry x="91" y="72" width="68" height="68" as="geometry" />
         </mxCell>
 
         <!-- Availability Zone 2 -->
         <mxCell id="az2" value="Availability Zone 2 — PrivateSubnet2 (10.20.2.0/24)" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=11;fontStyle=1;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_availability_zone;strokeColor=#147EBA;fillColor=#F0F8FA;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=1;container=1;dropTarget=1;" vertex="1" parent="vpc">
-          <mxGeometry x="25" y="370" width="855" height="175" as="geometry" />
+          <mxGeometry x="30" y="385" width="855" height="165" as="geometry" />
         </mxCell>
 
         <mxCell id="lambda_ha" value="Lambda ENI (AZ2 HA)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#ED7100;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;" vertex="1" parent="az2">
-          <mxGeometry x="108" y="45" width="60" height="60" as="geometry" />
+          <mxGeometry x="108" y="42" width="60" height="60" as="geometry" />
         </mxCell>
 
         <mxCell id="privatelink_ha" value="PrivateLink ENI (AZ2 HA)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.privatelink;" vertex="1" parent="az2">
-          <mxGeometry x="392" y="45" width="60" height="60" as="geometry" />
+          <mxGeometry x="392" y="42" width="60" height="60" as="geometry" />
         </mxCell>
 
         <mxCell id="train_ha" value="Training ENI Pool (AZ2)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#01A88D;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.sagemaker;" vertex="1" parent="az2">
-          <mxGeometry x="676" y="45" width="60" height="60" as="geometry" />
+          <mxGeometry x="676" y="42" width="60" height="60" as="geometry" />
         </mxCell>
 
         <!-- S3 Gateway Endpoint inside VPC -->
         <mxCell id="s3_gw_ep" value="S3 Gateway VPC Endpoint ($0)&#xa;Associated with PrivateRouteTable" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.endpoints;" vertex="1" parent="vpc">
-          <mxGeometry x="419" y="575" width="68" height="68" as="geometry" />
+          <mxGeometry x="419" y="590" width="68" height="68" as="geometry" />
         </mxCell>
 
         <!-- Managed AWS Services (Right Column) -->
@@ -115,12 +115,12 @@
         </mxCell>
 
         <mxCell id="s3_artifacts" value="Amazon S3 (ML Artifacts)&#xa;Private + AES256 + HTTPS-Only&#xa;train.txt · model.tar.gz · lambda.zip" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#3F8624;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;" vertex="1" parent="aws_region">
-          <mxGeometry x="1390" y="570" width="68" height="68" as="geometry" />
+          <mxGeometry x="1390" y="635" width="68" height="68" as="geometry" />
         </mxCell>
 
         <!-- Governance & Observability Strip -->
         <mxCell id="iam_lambda" value="LambdaInferenceRole&#xa;Scoped InvokeEndpoint + Logs + ENI" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#DD344C;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.identity_and_access_management;" vertex="1" parent="aws_region">
-          <mxGeometry x="445" y="795" width="64" height="64" as="geometry" />
+          <mxGeometry x="455" y="795" width="64" height="64" as="geometry" />
         </mxCell>
 
         <mxCell id="cloudwatch" value="Amazon CloudWatch Logs&#xa;/aws/lambda/* (7d Retention)&#xa;Service-Plane Stdout (No NAT/VPCE)" style="sketch=0;outlineConnect=0;fontColor=#232F3E;fillColor=#E7157B;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=10;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudwatch_2;" vertex="1" parent="aws_region">
@@ -132,97 +132,101 @@
         </mxCell>
 
         <!-- Inference & Auth Edges (#0969DA) -->
-        <mxCell id="e1" value="1. GET / (HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;" edge="1" parent="1" source="user_browser" target="cloudfront">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e2" value="2. OAC SigV4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;" edge="1" parent="aws_region" source="cloudfront" target="s3_webui">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e3" value="3. OAuth2 PKCE -&gt; ID Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="user_browser" target="cognito">
+        <mxCell id="e1" value="1. GET / (HTTPS)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="user_browser" target="cloudfront">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="119" y="253" />
+              <mxPoint x="109" y="614" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="e4" value="4. POST /predict + Bearer ID Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;exitX=1;exitY=0.75;entryX=0.5;entryY=1;" edge="1" parent="1" source="user_browser" target="api_gw">
+        <mxCell id="e2" value="2. OAC SigV4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_region" source="cloudfront" target="s3_webui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e3" value="3. OAuth2 PKCE -&gt; ID Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0;entryY=0.5;" edge="1" parent="1" source="user_browser" target="cognito">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="195" y="446" />
-              <mxPoint x="195" y="545" />
-              <mxPoint x="499" y="545" />
+              <mxPoint x="109" y="249" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="e5" value="5. Verify JWT (iss, aud, exp)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=1.5;dashed=1;fontColor=#0969DA;fontSize=10;" edge="1" parent="aws_region" source="api_gw" target="cognito">
+        <mxCell id="e4" value="4. POST /predict + Bearer ID Token" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="user_browser" target="api_gw">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e6" value="6. Invoke (AWS_PROXY)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;" edge="1" parent="aws_region" source="api_gw" target="lambda_fn">
+        <mxCell id="e5" value="5. Verify JWT (iss, aud, exp)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=1.5;dashed=1;fontColor=#0969DA;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_region" source="api_gw" target="cognito">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="e7" value="7. HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;" edge="1" parent="az1" source="lambda_fn" target="privatelink_ep">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <mxCell id="e8" value="8. InvokeEndpoint (AWS Backbone)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;" edge="1" parent="aws_region" source="privatelink_ep" target="sagemaker_endpoint">
+        <mxCell id="e6" value="6. Invoke (AWS_PROXY)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="aws_region" source="api_gw" target="lambda_fn">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="809" y="135" />
-              <mxPoint x="1424" y="135" />
+              <mxPoint x="320" y="304" />
+              <mxPoint x="320" y="244" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e7" value="7. HTTPS 443" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="az1" source="lambda_fn" target="privatelink_ep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e8" value="8. InvokeEndpoint (AWS Backbone)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0969DA;strokeWidth=2;fontColor=#0969DA;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="aws_region" source="privatelink_ep" target="sagemaker_endpoint">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="807" y="82" />
+              <mxPoint x="1424" y="82" />
             </Array>
           </mxGeometry>
         </mxCell>
 
         <!-- Training & Artifact Edges (#248814) -->
-        <mxCell id="t1" value="T1. Train Data / model.tar.gz (HTTPS via S3 GW EP)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#248814;strokeWidth=2;fontColor=#248814;fontSize=10;fontStyle=1;" edge="1" parent="vpc" source="sagemaker_train" target="s3_gw_ep">
+        <mxCell id="t1" value="T1. Train Data / model.tar.gz (S3 GW EP)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#248814;strokeWidth=2;fontColor=#248814;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="vpc" source="sagemaker_train" target="s3_gw_ep">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="845" y="194" />
-              <mxPoint x="845" y="609" />
+              <mxPoint x="898" y="199" />
+              <mxPoint x="898" y="566" />
+              <mxPoint x="453" y="566" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="t2" value="T2. Private S3 Backbone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#248814;strokeWidth=2;fontColor=#248814;fontSize=10;fontStyle=1;" edge="1" parent="aws_region" source="s3_gw_ep" target="s3_artifacts">
+        <mxCell id="t2" value="T2. Private S3 Backbone" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#248814;strokeWidth=2;fontColor=#248814;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="aws_region" source="s3_gw_ep" target="s3_artifacts">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="t3" value="T3. Deploy model.tar.gz" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#248814;strokeWidth=2;dashed=1;fontColor=#248814;fontSize=10;fontStyle=1;" edge="1" parent="aws_region" source="s3_artifacts" target="sagemaker_endpoint">
+        <mxCell id="t3" value="T3. Deploy model.tar.gz" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#248814;strokeWidth=2;dashed=1;fontColor=#248814;fontSize=10;fontStyle=1;labelBackgroundColor=#FFFFFF;" edge="1" parent="aws_region" source="s3_artifacts" target="sagemaker_endpoint">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <!-- Governance & Logging Edges (#DD344C / #E7157B) -->
-        <mxCell id="g1" value="Execution Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DD344C;strokeWidth=1.5;dashed=1;fontColor=#DD344C;fontSize=10;" edge="1" parent="aws_region" source="iam_lambda" target="lambda_fn">
+        <!-- Governance & Logging Edges (#DD344C / #E7157B) via Clean Gutters -->
+        <mxCell id="g1" value="Execution Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DD344C;strokeWidth=1.5;dashed=1;fontColor=#DD344C;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="aws_region" source="iam_lambda" target="lambda_fn">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="477" y="775" />
-              <mxPoint x="405" y="775" />
-              <mxPoint x="405" y="210" />
+              <mxPoint x="370" y="827" />
+              <mxPoint x="370" y="261" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="g2" value="Service-Plane Stdout Logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E7157B;strokeWidth=1.5;dashed=1;fontColor=#E7157B;fontSize=10;" edge="1" parent="aws_region" source="lambda_fn" target="cloudwatch">
+        <mxCell id="g2" value="Service-Plane Stdout Logs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#E7157B;strokeWidth=1.5;dashed=1;fontColor=#E7157B;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="aws_region" source="lambda_fn" target="cloudwatch">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="522" y="765" />
-              <mxPoint x="722" y="765" />
+              <mxPoint x="525" y="415" />
+              <mxPoint x="665" y="415" />
+              <mxPoint x="665" y="772" />
+              <mxPoint x="722" y="772" />
             </Array>
           </mxGeometry>
         </mxCell>
 
-        <mxCell id="g3" value="Execution Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DD344C;strokeWidth=1.5;dashed=1;fontColor=#DD344C;fontSize=10;" edge="1" parent="aws_region" source="iam_sagemaker" target="sagemaker_train">
+        <mxCell id="g3" value="Execution Role" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DD344C;strokeWidth=1.5;dashed=1;fontColor=#DD344C;fontSize=10;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=1;entryY=0.75;" edge="1" parent="aws_region" source="iam_sagemaker" target="sagemaker_train">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1062" y="775" />
-              <mxPoint x="1225" y="775" />
-              <mxPoint x="1225" y="210" />
+              <mxPoint x="1285" y="827" />
+              <mxPoint x="1285" y="261" />
             </Array>
           </mxGeometry>
         </mxCell>

@@ -2,28 +2,38 @@
 
 ## 1. System Architecture
 
+> **Editable AWS4 Diagram:** [diagrams/architecture.drawio](diagrams/architecture.drawio) uses official AWS Architecture Icons (`mxgraph.aws4.*`). Open directly in **draw.io** (diagrams.net) or import into **Lucidchart** (*File &rarr; Import Diagram &rarr; draw.io*).
+
 ```mermaid
 flowchart LR
     subgraph Client["Client & Edge"]
-        Browser["User Browser"]
-        CF["Amazon CloudFront (OAC, HTTPS, CSP/HSTS)"]
+        Browser["User Browser (Static SPA)"]
+        CF["Amazon CloudFront (OAC, HTTPS, HSTS/CSP)"]
         Cognito["Amazon Cognito Hosted UI (PKCE + Optional Google IdP)"]
     end
 
     subgraph S3Private["Private Amazon S3 (AES256, HTTPS-Only)"]
         S3Web["Static Web UI Bucket"]
-        S3Art["ML Artifacts Bucket (train.txt / model.tar.gz)"]
+        S3Art["ML Artifacts Bucket (imdb25k / model.tar.gz / lambda.zip)"]
     end
 
-    subgraph VPC["Private VPC 10.20.0.0/16 (2 AZs, Zero NAT/IGW)"]
-        S3GW["S3 Gateway Endpoint ($0)"]
-        Lambda["AWS Lambda (Private Subnets, sg-lambda)"]
-        VPCE["PrivateLink Endpoint: sagemaker.runtime (sg-vpce)"]
-        SMTrain["SageMaker Training (BlazingText, VpcConfig, NetworkIsolation)"]
+    subgraph VPC["Private VPC 10.20.0.0/16 (Zero NAT GW, Zero IGW)"]
+        subgraph Subnets["2-AZ Private Subnets: 10.20.1.0/24 & 10.20.2.0/24"]
+            Lambda["AWS Lambda: PredictFunction (sg-lambda -> 443)"]
+            VPCE["PrivateLink VPCE: sagemaker.runtime (sg-vpce <- 443)"]
+            SMTrain["SageMaker Training: BlazingText ml.c5.xlarge (sg-sagemaker-train, NetworkIsolation)"]
+        end
+        S3GW["S3 Gateway Endpoint ($0, PrivateRouteTable)"]
     end
 
-    APIGW["API Gateway HTTP API (ID-Token JWT Authorizer, POST /predict)"]
-    SMEndpoint["SageMaker Serverless Endpoint (BlazingText)"]
+    subgraph IAMLogs["IAM & Observability"]
+        RoleLambda["IAM: LambdaInferenceRole (InvokeEndpoint + Own Logs + ENI)"]
+        RoleSM["IAM: SageMakerExecutionRole (Scoped S3 + BlazingText ECR + ENI)"]
+        CWLogs["CloudWatch Logs: /aws/lambda/* (Service-Plane Stdout, 7d)"]
+    end
+
+    APIGW["API Gateway HTTP API (ID-Token JWT Authorizer, POST /predict, 10rps)"]
+    SMEndpoint["SageMaker Serverless Endpoint (BlazingText, 2048MB, $0 Idle)"]
 
     Browser -->|"GET / (HTTPS)"| CF
     CF -->|"OAC SigV4"| S3Web
@@ -34,9 +44,13 @@ flowchart LR
     Lambda -->|"HTTPS 443"| VPCE
     VPCE -->|"AWS Backbone"| SMEndpoint
 
-    S3Art -->|"S3 Gateway EP"| SMTrain
-    SMTrain -->|"Saves model.tar.gz"| S3Art
-    SMTrain -.->|"Artifact"| SMEndpoint
+    S3Art -->|"S3 Gateway EP"| S3GW
+    S3GW -->|"Train Input / Model Output"| SMTrain
+    S3Art -.->|"Deploy model.tar.gz"| SMEndpoint
+
+    RoleLambda -.->|"Least Privilege"| Lambda
+    RoleSM -.->|"Least Privilege"| SMTrain
+    Lambda -.->|"Stdout Logs"| CWLogs
 ```
 
 ## 2. End-to-End Inference Sequence

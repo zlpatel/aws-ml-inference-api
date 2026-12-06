@@ -2,7 +2,12 @@
 
 ## 1. System Architecture
 
-> **Editable AWS4 Diagram:** [diagrams/architecture.drawio](diagrams/architecture.drawio) uses official AWS Architecture Icons (`mxgraph.aws4.*`). Open directly in **draw.io** (diagrams.net) or import into **Lucidchart** (*File &rarr; Import Diagram &rarr; draw.io*).
+![AWS ML Inference API Architecture](images/architecture.png)
+
+> **Editable AWS4 Source:** [diagrams/architecture.drawio](diagrams/architecture.drawio) uses official AWS Architecture Icons (`mxgraph.aws4.*`). Open directly in **draw.io** (diagrams.net) or import into **Lucidchart** (*File &rarr; Import Diagram &rarr; draw.io*).
+
+<details>
+<summary>Mermaid text view</summary>
 
 ```mermaid
 flowchart LR
@@ -52,6 +57,8 @@ flowchart LR
     RoleSM -.->|"Least Privilege"| SMTrain
     Lambda -.->|"Stdout Logs"| CWLogs
 ```
+
+</details>
 
 ## 2. End-to-End Inference Sequence
 

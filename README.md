@@ -2,6 +2,14 @@
 
 Production-style, security-hardened, cost-optimized **Machine Learning Inference REST API** on AWS using **Amazon SageMaker (BlazingText)**, **AWS Lambda (Private VPC + PrivateLink)**, **Amazon API Gateway (HTTP API + JWT Authorizer)**, **Amazon Cognito (OAuth2 PKCE + optional Google IdP)**, **Amazon S3**, **Amazon CloudFront (OAC)**, and **Hybrid CloudFormation + AWS CLI** automation.
 
+## Architecture
+
+![AWS ML Inference API Architecture](docs/images/architecture.png)
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for Well-Architected tradeoffs & sequence flows, or open [docs/diagrams/architecture.drawio](docs/diagrams/architecture.drawio) in draw.io / Lucidchart.
+
+## Live UI Preview
+
 ![Live Sentiment Inference Prediction](docs/images/03-prediction-positive.png)
 
 ## Quickstart

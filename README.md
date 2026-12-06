@@ -1,6 +1,8 @@
 # AWS ML Sentiment Inference API
 
-Capstone project implementing a secure, cost-optimized **Machine Learning Inference REST API** on AWS using **Amazon SageMaker (BlazingText)**, **AWS Lambda (Private VPC + PrivateLink)**, **Amazon API Gateway (HTTP API + JWT Authorizer)**, **Amazon Cognito (OAuth2 PKCE + optional Google IdP)**, **Amazon S3**, **Amazon CloudFront (OAC)**, and **Hybrid CloudFormation + AWS CLI** automation.
+Production-style, security-hardened, cost-optimized **Machine Learning Inference REST API** on AWS using **Amazon SageMaker (BlazingText)**, **AWS Lambda (Private VPC + PrivateLink)**, **Amazon API Gateway (HTTP API + JWT Authorizer)**, **Amazon Cognito (OAuth2 PKCE + optional Google IdP)**, **Amazon S3**, **Amazon CloudFront (OAC)**, and **Hybrid CloudFormation + AWS CLI** automation.
+
+![Live Sentiment Inference Prediction](docs/images/03-prediction-positive.png)
 
 ## Quickstart
 
@@ -59,6 +61,6 @@ Validates `401` unauthenticated rejection, `200` Cognito ID-token prediction (po
 
 ## Documentation & Tests
 - **Configuration Note:** `ENDPOINT_WAIT_TIMEOUT` (default `900s`) and `ENDPOINT_POLL_INTERVAL` (default `15s`) in `.env` bound endpoint polling. Timeouts exit `1` without triggering automatic provisioned fallback (to avoid unexpected hourly charges) and print manual inspection/cleanup commands.
-- **Architecture, Diagrams & Well-Architected Justification:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Live Demo & Troubleshooting Runbook:** [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
+- **Architecture, Diagrams & Well-Architected Justification:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/diagrams/architecture.drawio](docs/diagrams/architecture.drawio) (AWS4 icons for draw.io / Lucidchart)
+- **Live Demo, Screenshots & Troubleshooting Runbook:** [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
 - **Offline Tests:** `python3 -m unittest discover -s tests -v && bash tests/test_common.sh && bash tests/test_endpoint.sh` (Browser Web Crypto PKCE / `sessionStorage` UI flows are verified live via CloudFront and are out of scope for headless CLI CI.)

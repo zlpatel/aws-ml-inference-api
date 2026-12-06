@@ -45,7 +45,19 @@ Checks:
 
 ---
 
-## 3. Live Demo Script (Presentation Day)
+## 3. Verified Live UI Screenshots
+
+| Step | Screenshot |
+| :--- | :--- |
+| **Cognito Hosted UI Login (OAuth2 PKCE)** | ![Cognito Login](images/01-cognito-login.png) |
+| **Authenticated CloudFront SPA** | ![Authenticated UI](images/02-authenticated-ui.png) |
+| **Positive Prediction (`31.32 ms`, `84%` confidence)** | ![Positive Prediction](images/03-prediction-positive.png) |
+| **Negative Prediction (`133.68 ms`, `99%` confidence)** | ![Negative Prediction](images/04-prediction-negative.png) |
+| **Nuanced Input Prediction (`147.63 ms`, `87.3%` confidence)** | ![Nuanced Prediction](images/05-prediction-nuanced.png) |
+
+---
+
+## 4. Live Demo Script
 1. **Show Privacy:** Open the direct S3 bucket URL from `.state/resources.env` to show `403 AccessDenied`, then open `CLOUDFRONT_URL` (`https://...`) to load the SPA cleanly over HTTPS.
 2. **Authenticate:** Click **Sign In** &rarr; authenticate on Cognito Hosted UI using the email/password in `.state/demo_credentials.env` (or Google IdP if enabled). Note the OAuth2 PKCE redirect returning an ID token.
 3. **Run Inference:** Click **Positive**, **Negative**, and **Nuanced** sample presets (or type custom feedback) &rarr; click **Analyze Sentiment** &rarr; expand **Raw JSON Response** to show confidence, latency, and request ID.
@@ -54,7 +66,7 @@ Checks:
 
 ---
 
-## 4. Cost Suspension & Full Cleanup
+## 5. Cost Suspension & Full Cleanup
 - **Pause between working sessions (`$0.00/mo` ongoing):**
   ```bash
   ./scripts/teardown.sh --cost-only
@@ -66,7 +78,7 @@ Checks:
   ./scripts/deploy.sh --resume-cost-only
   ./scripts/verify.sh
   ```
-- **Complete deletion after capstone presentation:**
+- **Complete deletion after demo:**
   ```bash
   ./scripts/teardown.sh --all
   ```
@@ -74,7 +86,7 @@ Checks:
 
 ---
 
-## 5. Challenges & Troubleshooting Log (Team Sync Notes)
+## 6. Challenges & Troubleshooting Log (Engineering Notes)
 
 | Challenge Encountered | Root Cause | Resolution Applied |
 | :--- | :--- | :--- |

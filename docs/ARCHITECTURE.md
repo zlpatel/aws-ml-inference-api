@@ -19,7 +19,7 @@ flowchart LR
 
     subgraph S3Private["Private Amazon S3 (AES256, HTTPS-Only)"]
         S3Web["Static Web UI Bucket"]
-        S3Art["ML Artifacts Bucket (imdb25k / model.tar.gz / lambda.zip)"]
+        S3Art["ML Artifacts Bucket (bitext27k / model.tar.gz / lambda.zip)"]
     end
 
     subgraph VPC["Private VPC 10.20.0.0/16 (Zero NAT GW, Zero IGW)"]
@@ -91,7 +91,7 @@ sequenceDiagram
             Lambda-->>APIGW: 400 Bad Request + request_id
             APIGW-->>Browser: 400 Validation error
         else Valid input
-            Lambda->>VPCE: InvokeEndpoint (connect 5s, read 20s, max_attempts=2)
+            Lambda->>VPCE: InvokeEndpoint({"instances": [clean_text], "configuration": {"k": 3}})
             VPCE->>SM: Forward over AWS PrivateLink
             alt ThrottlingException or ModelNotReadyException
                 SM-->>Lambda: Transient SageMaker error
@@ -106,10 +106,10 @@ sequenceDiagram
                 Lambda-->>APIGW: 502 Bad Gateway + request_id
                 APIGW-->>Browser: Upstream error message
             else Inference succeeded
-                SM-->>VPCE: [{"label": ["__label__positive"], "prob": [0.97]}]
-                VPCE-->>Lambda: Prediction payload
-                Lambda-->>APIGW: 200 OK {"sentiment": "POSITIVE", "confidence": 0.97, ...}
-                APIGW-->>Browser: Render prediction card
+                SM-->>VPCE: [{"label": ["__label__get_refund", ...], "prob": [0.97, ...]}]
+                VPCE-->>Lambda: Top-3 prediction payload
+                Lambda-->>APIGW: 200 OK {"intent": "get_refund", "category": "REFUND", "top_predictions": [...]}
+                APIGW-->>Browser: Render triage card & top-3 predictions
             end
         end
     end
@@ -121,7 +121,7 @@ sequenceDiagram
 
 | Service | Problem Solved | Why Chosen Over Alternatives |
 | :--- | :--- | :--- |
-| **Amazon SageMaker (BlazingText + Serverless)** | Trains and serves a supervised text classifier with zero custom Dockerfiles. | Built-in CPU algorithm trains `25k` reviews in ~2 min (`< $0.01`); Serverless Inference scales to zero (`$0` idle) vs paying `~$0.115/hr` 24/7 for `ml.m5.large`. |
+| **Amazon SageMaker (BlazingText + Serverless)** | Trains and serves a 27-intent support ticket classifier with zero custom Dockerfiles. | Built-in CPU algorithm trains `26,872` utterances in ~2 min (`< $0.01`); Serverless Inference scales to zero (`$0` idle) vs paying `~$0.115/hr` 24/7 for `ml.m5.large`. |
 | **AWS PrivateLink + S3 Gateway Endpoint** | Keeps training data, model artifacts, and inference calls off the public internet without a NAT Gateway. | NAT Gateways cost `~$32/mo` per AZ; S3 Gateway Endpoint is `$0`, and `sagemaker.runtime` PrivateLink can be toggled off via `--cost-only`. |
 | **AWS Lambda (Private VPC)** | Validates payloads, shares `ml/text_norm.py` with training (zero train/serve skew), and enforces `503` pause mode. | Decouples API contract from SageMaker JSON format and removes idle compute cost vs ECS/EC2 proxies. |
 | **Amazon API Gateway (HTTP API v2 + JWT Authorizer)** | Exposes `POST /predict` with CORS and verifies Cognito ID tokens before invoking Lambda. | HTTP API v2 is ~70% cheaper than REST API v1 and drops unauthenticated traffic at the edge (`401`) without waking Lambda. |

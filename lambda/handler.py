@@ -1,4 +1,4 @@
-"""AWS Lambda inference proxy for SageMaker BlazingText sentiment classification."""
+"""AWS Lambda inference proxy for SageMaker BlazingText customer support ticket triage."""
 
 from __future__ import annotations
 
@@ -40,14 +40,15 @@ except ImportError:  # Offline test environment without boto3/botocore installed
         """Fallback ReadTimeoutError when botocore is absent in offline tests."""
 
 try:
-    from text_norm import normalize_text
+    from text_norm import get_category, normalize_text
 except ImportError:  # Local unit test import path from repository root
-    from ml.text_norm import normalize_text
+    from ml.text_norm import get_category, normalize_text
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 MAX_TEXT_LENGTH = 2000
+TOP_K = 3
 _SAGEMAKER_CONFIG = (
     _BotocoreConfig(
         connect_timeout=5,
@@ -125,8 +126,10 @@ def _parse_body(event: dict[str, Any]) -> dict[str, Any]:
     return parsed
 
 
-def _parse_blazingtext_response(raw_bytes: bytes) -> tuple[str, float, str]:
-    """Parse BlazingText supervised JSON output into `(sentiment, confidence, raw_label)`."""
+def _parse_blazingtext_response(
+    raw_bytes: bytes,
+) -> tuple[str, str, float, str, list[dict[str, Any]]]:
+    """Parse BlazingText top-k JSON output into intent, category, confidence, raw_label, top_predictions."""
     try:
         predictions = json.loads(raw_bytes.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -141,16 +144,26 @@ def _parse_blazingtext_response(raw_bytes: bytes) -> tuple[str, float, str]:
     if not isinstance(labels, list) or not labels or not isinstance(probs, list) or not probs:
         raise RuntimeError("Missing label or probability in SageMaker output")
 
-    raw_label = str(labels[0])
-    confidence = round(float(probs[0]), 6)
-    if raw_label == "__label__positive":
-        sentiment = "POSITIVE"
-    elif raw_label == "__label__negative":
-        sentiment = "NEGATIVE"
-    else:
-        sentiment = raw_label.replace("__label__", "").upper()
+    top_predictions: list[dict[str, Any]] = []
+    for raw_lbl, raw_prob in zip(labels[:TOP_K], probs[:TOP_K]):
+        lbl_str = str(raw_lbl)
+        intent = lbl_str.removeprefix("__label__").strip().lower()
+        top_predictions.append(
+            {
+                "intent": intent,
+                "category": get_category(intent),
+                "confidence": round(float(raw_prob), 6),
+            }
+        )
 
-    return sentiment, confidence, raw_label
+    primary = top_predictions[0]
+    return (
+        primary["intent"],
+        primary["category"],
+        primary["confidence"],
+        str(labels[0]),
+        top_predictions,
+    )
 
 
 def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
@@ -205,10 +218,12 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
                 EndpointName=endpoint_name,
                 ContentType="application/json",
                 Accept="application/json",
-                Body=json.dumps({"instances": [clean_text]}).encode("utf-8"),
+                Body=json.dumps(
+                    {"instances": [clean_text], "configuration": {"k": TOP_K}}
+                ).encode("utf-8"),
             )
             raw_result = response["Body"].read()
-            sentiment, confidence, raw_label = _parse_blazingtext_response(raw_result)
+            intent, category, confidence, raw_label, top_predictions = _parse_blazingtext_response(raw_result)
         except (ReadTimeoutError, ConnectTimeoutError) as exc:
             logger.warning("request_id=%s status=504 error=%s", request_id, type(exc).__name__)
             return _json_response(
@@ -245,17 +260,20 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
 
         latency_ms = round((time.monotonic() - started) * 1000, 2)
         logger.info(
-            "request_id=%s status=200 sentiment=%s confidence=%.4f latency_ms=%.2f",
+            "request_id=%s status=200 category=%s intent=%s confidence=%.4f latency_ms=%.2f",
             request_id,
-            sentiment,
+            category,
+            intent,
             confidence,
             latency_ms,
         )
         return _json_response(
             200,
             {
-                "sentiment": sentiment,
+                "intent": intent,
+                "category": category,
                 "confidence": confidence,
+                "top_predictions": top_predictions,
                 "raw_label": raw_label,
                 "latency_ms": latency_ms,
                 "request_id": request_id,

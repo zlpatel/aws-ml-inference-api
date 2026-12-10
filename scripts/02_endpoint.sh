@@ -13,7 +13,7 @@ load_env
 load_state
 
 ACTION="${1:-deploy}"
-ENDPOINT_NAME="${ENDPOINT_NAME:-${PROJECT_NAME}-sentiment-endpoint}"
+ENDPOINT_NAME="${ENDPOINT_NAME:-${PROJECT_NAME}-inference-endpoint}"
 APP_STACK="${PROJECT_NAME}-app"
 
 endpoint_exists() {

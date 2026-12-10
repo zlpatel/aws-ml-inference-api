@@ -228,26 +228,63 @@ summary:focus-visible {
 
 .result-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   margin-bottom: 0.9rem;
 }
 
-.sentiment-badge {
+.badge-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.category-badge {
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.sentiment-positive {
+  font-size: 0.85rem;
   background: var(--pos-bg);
   color: var(--pos-text);
 }
 
-.sentiment-negative {
-  background: var(--neg-bg);
-  color: var(--neg-text);
+.intent-badge {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  background: var(--paused-bg);
+  color: var(--paused-text);
+}
+
+.top-k-section {
+  margin: 0.9rem 0;
+}
+
+.top-k-heading {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.top-k-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.top-k-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.88rem;
 }
 
 .metric-row {

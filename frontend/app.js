@@ -2,12 +2,12 @@
   "use strict";
 
   const SAMPLES = {
-    positive:
-      "Outstanding craftsmanship and thoughtful pacing from start to finish. Everything exceeded expectations and left a lasting impression.",
-    negative:
-      "Frustratingly dull, poorly executed, and a complete waste of time. Nothing worked as promised and I walked away disappointed.",
-    mixed:
-      "Strong opening moments and solid production quality, though the middle drags noticeably before recovering near the end."
+    refund:
+      "I returned my item last week and still haven't received my refund. Can you check the status of my money back?",
+    cancel:
+      "I need assistance canceling my recent order because I no longer want this purchase.",
+    payment:
+      "My credit card keeps getting declined at checkout even though the billing details are correct. What payment methods do you accept?"
   };
 
   const STORAGE_KEYS = {
@@ -25,16 +25,19 @@
   const suspendedBanner = document.getElementById("suspended-banner");
   const errorBanner = document.getElementById("error-banner");
   const formEl = document.getElementById("predict-form");
-  const inputEl = document.getElementById("review-input");
+  const inputEl = document.getElementById("ticket-input");
   const charCountEl = document.getElementById("char-count");
   const submitBtn = document.getElementById("submit-btn");
   const resultCard = document.getElementById("result-card");
-  const sentimentBadge = document.getElementById("sentiment-badge");
+  const categoryBadge = document.getElementById("category-badge");
+  const intentBadge = document.getElementById("intent-badge");
   const confidenceValue = document.getElementById("confidence-value");
   const confidenceBar = document.getElementById("confidence-bar");
+  const intentValue = document.getElementById("intent-value");
+  const categoryValue = document.getElementById("category-value");
   const latencyValue = document.getElementById("latency-value");
-  const rawLabelValue = document.getElementById("raw-label-value");
   const requestIdValue = document.getElementById("request-id-value");
+  const topPredictionsList = document.getElementById("top-predictions-list");
   const rawJsonOutput = document.getElementById("raw-json-output");
 
   function showError(message) {
@@ -208,17 +211,41 @@
     renderAuthState();
   }
 
+  function formatPct(prob) {
+    return `${Math.max(0, Math.min(100, Math.round((Number(prob) || 0) * 1000) / 10))}%`;
+  }
+
+  function renderTopPredictions(items) {
+    topPredictionsList.textContent = "";
+    const list = Array.isArray(items) ? items : [];
+    list.forEach((item) => {
+      const li = document.createElement("li");
+      li.className = "top-k-item";
+
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = `${item.category || "OTHER"} / ${item.intent || "unknown"}`;
+
+      const scoreStrong = document.createElement("strong");
+      scoreStrong.textContent = formatPct(item.confidence);
+
+      li.appendChild(labelSpan);
+      li.appendChild(scoreStrong);
+      topPredictionsList.appendChild(li);
+    });
+  }
+
   function renderPrediction(data) {
-    const isPositive = data.sentiment === "POSITIVE";
     const pct = Math.max(0, Math.min(100, Math.round((Number(data.confidence) || 0) * 1000) / 10));
 
-    sentimentBadge.textContent = data.sentiment || "UNKNOWN";
-    sentimentBadge.className = `sentiment-badge ${isPositive ? "sentiment-positive" : "sentiment-negative"}`;
+    categoryBadge.textContent = data.category || "OTHER";
+    intentBadge.textContent = data.intent || "unknown";
     confidenceValue.textContent = `${pct}%`;
     confidenceBar.style.width = `${pct}%`;
+    intentValue.textContent = data.intent || "--";
+    categoryValue.textContent = data.category || "--";
     latencyValue.textContent = `${data.latency_ms ?? "--"} ms`;
-    rawLabelValue.textContent = data.raw_label || "--";
     requestIdValue.textContent = data.request_id || "--";
+    renderTopPredictions(data.top_predictions);
     rawJsonOutput.textContent = JSON.stringify(data, null, 2);
     resultCard.hidden = false;
   }
@@ -242,12 +269,12 @@
 
     const text = inputEl.value.trim();
     if (!text) {
-      showError("Please enter text before submitting.");
+      showError("Please enter a support message before submitting.");
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Analyzing (warming serverless model if idle)...";
+    submitBtn.textContent = "Classifying (warming serverless model if idle)...";
 
     try {
       const resp = await fetch(`${config.apiBaseUrl}/predict`, {
@@ -289,7 +316,7 @@
       showError("Network error reaching API Gateway. Verify deployment and connectivity.");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Analyze Sentiment";
+      submitBtn.textContent = "Classify Ticket";
     }
   }
 

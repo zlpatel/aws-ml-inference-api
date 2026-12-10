@@ -37,7 +37,7 @@ load_env() {
 
   PROJECT_NAME="${PROJECT_NAME:-ml-inference-capstone}"
   ENVIRONMENT="${ENVIRONMENT:-capstone-dev}"
-  DATASET_NAME="${DATASET_NAME:-imdb25k}"
+  DATASET_NAME="${DATASET_NAME:-bitext27k}"
   ENDPOINT_MODE="${ENDPOINT_MODE:-serverless}"
   ALLOW_PROVISIONED_FALLBACK="${ALLOW_PROVISIONED_FALLBACK:-false}"
   ENDPOINT_WAIT_TIMEOUT="${ENDPOINT_WAIT_TIMEOUT:-900}"
@@ -128,7 +128,7 @@ save_state_var() {
   local key="$1"
   local value="$2"
   ensure_state_file
-  load_state
+  (load_state)
 
   local tmp_file
   tmp_file="$(mktemp "${STATE_DIR}/resources.env.XXXXXX")"

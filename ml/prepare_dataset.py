@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Download, checksum-verify, normalize, and split sentiment data for BlazingText."""
+"""Download, checksum-verify, normalize, and split Bitext 27k support tickets for BlazingText."""
 
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import random
 import sys
-import tarfile
 import urllib.request
-import zipfile
 from pathlib import Path
 
 # Support both `python3 ml/prepare_dataset.py` and `import ml.prepare_dataset`
@@ -20,29 +19,14 @@ if str(_REPO_ROOT) not in sys.path:
 from ml.text_norm import format_blazingtext_line  # noqa: E402
 
 DOWNLOAD_TIMEOUT_SECONDS = 60
-MAX_TAR_MEMBER_BYTES = 1_048_576
-MAX_ZIP_FILE_BYTES = 10 * 1_048_576
 
 DATASETS: dict[str, dict[str, str]] = {
-    "imdb25k": {
-        "url": "https://ai.stanford.edu/~amaas/data/sentiment/aclImdb_v1.tar.gz",
-        "filename": "aclImdb_v1.tar.gz",
-        "sha256": "c40f74a18d3b61f90feba1e17730e0d38e8b97c05fde7008942e91923d1658fe",
-    },
-    "uci3k": {
-        "url": "https://archive.ics.uci.edu/static/public/331/sentiment+labelled+sentences.zip",
-        "filename": "sentiment_labelled_sentences.zip",
-        "sha256": "afc26626d710899948693e1a61405dce197f57ffa719fa1130d346b4cc095343",
+    "bitext27k": {
+        "url": "https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset/resolve/main/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv",
+        "filename": "bitext_support_27k.csv",
+        "sha256": "6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434",
     },
 }
-
-_UCI_FILES = frozenset(
-    {
-        "amazon_cells_labelled.txt",
-        "yelp_labelled.txt",
-        "imdb_labelled.txt",
-    }
-)
 
 
 def compute_sha256(file_path: Path) -> str:
@@ -64,7 +48,7 @@ def verify_sha256(file_path: Path, expected_sha256: str) -> None:
 
 
 def download_with_checksum(url: str, dest_path: Path, expected_sha256: str) -> Path:
-    """Download dataset archive with timeout, verify SHA-256, and clean up `.part` on failure."""
+    """Download dataset file with timeout, verify SHA-256, and clean up `.part` on failure."""
     dest_path.parent.mkdir(parents=True, exist_ok=True)
     if dest_path.exists():
         try:
@@ -87,95 +71,50 @@ def download_with_checksum(url: str, dest_path: Path, expected_sha256: str) -> P
     return dest_path
 
 
-def _add_example(pos_lines: list[str], neg_lines: list[str], label: str, text: str) -> None:
-    """Format and append a single labeled example to the matching polarity bucket."""
+def _add_example(grouped: dict[str, list[str]], label: str, text: str) -> None:
+    """Format and append a single labeled example to its intent bucket."""
+    clean_label = label.strip().lower() if isinstance(label, str) else ""
     try:
-        formatted = format_blazingtext_line(label, text)
+        formatted = format_blazingtext_line(clean_label, text)
     except ValueError:
         return
-    if label == "positive":
-        pos_lines.append(formatted)
-    else:
-        neg_lines.append(formatted)
+    grouped.setdefault(clean_label, []).append(formatted)
 
 
-def parse_imdb_tar(archive_path: Path) -> tuple[list[str], list[str]]:
-    """Extract labeled `train/pos` and `train/neg` reviews only, skipping `unsup/`."""
-    pos_lines: list[str] = []
-    neg_lines: list[str] = []
-
-    with tarfile.open(archive_path, "r:gz") as tar:
-        for member in tar.getmembers():
-            if not member.isfile():
-                continue
-            normalized_name = member.name.removeprefix("./")
-            parts = normalized_name.split("/")
-            if len(parts) < 4 or parts[0] != "aclImdb" or parts[1] != "train":
-                continue
-
-            polarity = parts[2]
-            if polarity not in ("pos", "neg"):
-                # Explicitly skips `unsup/` and any auxiliary metadata files
-                continue
-
-            extracted = tar.extractfile(member)
-            if extracted is None:
-                continue
-            raw_text = extracted.read(MAX_TAR_MEMBER_BYTES).decode("utf-8", errors="replace")
-            label = "positive" if polarity == "pos" else "negative"
-            _add_example(pos_lines, neg_lines, label, raw_text)
-
-    return pos_lines, neg_lines
-
-
-def parse_uci_zip(archive_path: Path) -> tuple[list[str], list[str]]:
-    """Extract labeled sentences from UCI sentiment zip archive."""
-    pos_lines: list[str] = []
-    neg_lines: list[str] = []
-
-    with zipfile.ZipFile(archive_path, "r") as zf:
-        for info in zf.infolist():
-            if info.is_dir():
-                continue
-            basename = Path(info.filename).name
-            if basename not in _UCI_FILES:
-                continue
-            with zf.open(info, "r") as member_handle:
-                raw_content = member_handle.read(MAX_ZIP_FILE_BYTES).decode("utf-8", errors="replace")
-            for raw_line in raw_content.splitlines():
-                if "\t" not in raw_line:
-                    continue
-                text, raw_label = raw_line.rsplit("\t", 1)
-                raw_label = raw_label.strip()
-                if raw_label not in ("0", "1"):
-                    continue
-                label = "positive" if raw_label == "1" else "negative"
-                _add_example(pos_lines, neg_lines, label, text)
-
-    return pos_lines, neg_lines
+def parse_bitext_csv(csv_path: Path) -> dict[str, list[str]]:
+    """Extract `instruction` and `intent` columns from Bitext CSV into per-intent buckets."""
+    grouped: dict[str, list[str]] = {}
+    with csv_path.open("r", encoding="utf-8", errors="replace", newline="") as handle:
+        reader = csv.DictReader(handle)
+        if not reader.fieldnames or "instruction" not in reader.fieldnames or "intent" not in reader.fieldnames:
+            raise ValueError("CSV must contain 'instruction' and 'intent' columns")
+        for row in reader:
+            _add_example(grouped, row.get("intent", ""), row.get("instruction", ""))
+    return grouped
 
 
 def stratified_split(
-    pos_lines: list[str],
-    neg_lines: list[str],
+    grouped_lines: dict[str, list[str]],
     train_ratio: float = 0.8,
     seed: int = 42,
 ) -> tuple[list[str], list[str]]:
-    """Split positive and negative samples evenly into shuffled train/validation sets."""
-    if not pos_lines or not neg_lines:
-        raise ValueError("Both positive and negative samples must be non-empty")
+    """Split multi-class intent buckets evenly into shuffled train/validation sets."""
+    if len(grouped_lines) < 2:
+        raise ValueError("At least two intent classes are required")
 
     rng = random.Random(seed)
-    pos_shuffled = list(pos_lines)
-    neg_shuffled = list(neg_lines)
-    rng.shuffle(pos_shuffled)
-    rng.shuffle(neg_shuffled)
+    train_lines: list[str] = []
+    val_lines: list[str] = []
 
-    pos_cut = max(1, min(len(pos_shuffled) - 1, int(len(pos_shuffled) * train_ratio)))
-    neg_cut = max(1, min(len(neg_shuffled) - 1, int(len(neg_shuffled) * train_ratio)))
+    for label in sorted(grouped_lines):
+        items = list(grouped_lines[label])
+        if len(items) < 2:
+            raise ValueError(f"Class {label!r} must have at least 2 examples for stratified split")
+        rng.shuffle(items)
+        cut = max(1, min(len(items) - 1, int(len(items) * train_ratio)))
+        train_lines.extend(items[:cut])
+        val_lines.extend(items[cut:])
 
-    train_lines = pos_shuffled[:pos_cut] + neg_shuffled[:neg_cut]
-    val_lines = pos_shuffled[pos_cut:] + neg_shuffled[neg_cut:]
     rng.shuffle(train_lines)
     rng.shuffle(val_lines)
     return train_lines, val_lines
@@ -192,18 +131,14 @@ def prepare_dataset(
         raise ValueError(f"Unknown dataset {dataset_name!r}; expected one of {sorted(DATASETS)}")
 
     spec = DATASETS[dataset_name]
-    archive_path = download_with_checksum(
+    csv_path = download_with_checksum(
         url=spec["url"],
         dest_path=cache_dir / spec["filename"],
         expected_sha256=spec["sha256"],
     )
 
-    if dataset_name == "imdb25k":
-        pos_lines, neg_lines = parse_imdb_tar(archive_path)
-    else:
-        pos_lines, neg_lines = parse_uci_zip(archive_path)
-
-    train_lines, val_lines = stratified_split(pos_lines, neg_lines, seed=seed)
+    grouped = parse_bitext_csv(csv_path)
+    train_lines, val_lines = stratified_split(grouped, seed=seed)
 
     output_dir.mkdir(parents=True, exist_ok=True)
     train_path = output_dir / "train.txt"
@@ -214,12 +149,12 @@ def prepare_dataset(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Prepare BlazingText sentiment dataset.")
+    parser = argparse.ArgumentParser(description="Prepare BlazingText customer support dataset.")
     parser.add_argument(
         "--dataset",
         choices=sorted(DATASETS),
-        default="imdb25k",
-        help="Dataset preset to prepare (default: imdb25k).",
+        default="bitext27k",
+        help="Dataset preset to prepare (default: bitext27k).",
     )
     parser.add_argument(
         "--output-dir",
@@ -231,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
         "--cache-dir",
         type=Path,
         default=Path("data/cache"),
-        help="Directory to cache downloaded dataset archives.",
+        help="Directory to cache downloaded dataset files.",
     )
     parser.add_argument("--seed", type=int, default=42, help="Random seed for split.")
     args = parser.parse_args(argv)

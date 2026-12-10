@@ -1,6 +1,6 @@
-# AWS ML Sentiment Inference API
+# AWS ML Support Ticket Triage API
 
-Production-style, security-hardened, cost-optimized **Machine Learning Inference REST API** on AWS using **Amazon SageMaker (BlazingText)**, **AWS Lambda (Private VPC + PrivateLink)**, **Amazon API Gateway (HTTP API + JWT Authorizer)**, **Amazon Cognito (OAuth2 PKCE + optional Google IdP)**, **Amazon S3**, **Amazon CloudFront (OAC)**, and **Hybrid CloudFormation + AWS CLI** automation.
+Production-style, security-hardened, cost-optimized **Machine Learning Inference REST API** on AWS for multi-class **Customer Support Ticket Triage** (27 fine-grained intents mapped to 11 routing categories with top-3 confidence scores) using **Amazon SageMaker (BlazingText)**, **AWS Lambda (Private VPC + PrivateLink)**, **Amazon API Gateway (HTTP API + JWT Authorizer)**, **Amazon Cognito (OAuth2 PKCE + optional Google IdP)**, **Amazon S3**, **Amazon CloudFront (OAC)**, and **Hybrid CloudFormation + AWS CLI** automation.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for Well-Architected tradeoffs 
 
 ## Live UI Preview
 
-![Live Sentiment Inference Prediction](docs/images/03-prediction-positive.png)
+![Live Support Ticket Triage Prediction](docs/images/03-triage-refund.png)
 
 ## Quickstart
 
@@ -32,7 +32,7 @@ cp .env.example .env
 This deploys:
 1. `infra/storage.yaml` (private encrypted ML artifacts S3 bucket)
 2. `infra/app.yaml` (private VPC, PrivateLink, IAM, Lambda, API Gateway HTTP API, Cognito, Web UI S3, CloudFront OAC)
-3. Dataset preparation (`imdb25k` default, SHA-256 verified) + VPC-isolated SageMaker BlazingText training
+3. Dataset preparation (`bitext27k` default, 26,872 support tickets across 27 intents, SHA-256 verified) + VPC-isolated SageMaker BlazingText training
 4. SageMaker Serverless Inference endpoint (or opt-in `ml.m5.large` fallback)
 5. Static SPA upload + CloudFront invalidation + `0600` local demo user credentials
 
@@ -40,7 +40,7 @@ This deploys:
 ```bash
 ./scripts/verify.sh
 ```
-Validates `401` unauthenticated rejection, `200` Cognito ID-token prediction (positive & negative), `403` direct S3 bucket denial, `200` CloudFront HTTPS delivery with security headers, and git secret/PII hygiene.
+Validates `401` unauthenticated rejection, `200` Cognito ID-token prediction (`REFUND` / `ORDER` ticket triage), `403` direct S3 bucket denial, `200` CloudFront HTTPS delivery with security headers, and git secret/PII hygiene.
 
 ### 4. Pause Ongoing Cost vs. Full Cleanup
 ```bash

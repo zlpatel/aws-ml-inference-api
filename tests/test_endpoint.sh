@@ -230,7 +230,7 @@ printf 'old-cfg\n' >"${CASE2}/cfgs.txt"
 printf 'old-model\n' >"${CASE2}/models.txt"
 printf 'Failed\n' >"${CASE2}/update_next_status"
 cat >>"${STATE_FILE}" <<'ENV'
-ENDPOINT_NAME='ml-cap-test-sentiment-endpoint'
+ENDPOINT_NAME='ml-cap-test-inference-endpoint'
 ENDPOINT_CONFIG_NAME='old-cfg'
 MODEL_NAME='old-model'
 ENV
@@ -244,7 +244,7 @@ if grep -q "sagemaker delete-endpoint " "${CASE2}/aws_calls.log"; then
   cat "${CASE2}/aws_calls.log" >&2
   exit 1
 fi
-grep -q -- "sagemaker update-endpoint --endpoint-name ml-cap-test-sentiment-endpoint --endpoint-config-name old-cfg" "${CASE2}/aws_calls.log"
+grep -q -- "sagemaker update-endpoint --endpoint-name ml-cap-test-inference-endpoint --endpoint-config-name old-cfg" "${CASE2}/aws_calls.log"
 if grep -q -- "delete-model --model-name old-model" "${CASE2}/aws_calls.log"; then
   printf '[FAIL] Previous live model must NOT be deleted when update fails\n' >&2
   exit 1

@@ -24,13 +24,17 @@ assert_eq() {
   fi
 }
 
-# 1. State schema v1 write & reload
+# 1. State schema v1 write & reload (and save_state_var must not clobber caller globals)
 save_state_var "ARTIFACTS_BUCKET" "demo-ml-artifacts-1234abcd"
-save_state_var "MODEL_ARTIFACT_S3_URI" "s3://demo/model.tar.gz"
+save_state_var "MODEL_ARTIFACT_S3_URI" "s3://demo/old.tar.gz"
+MODEL_ARTIFACT_S3_URI="s3://demo/new.tar.gz"
+save_state_var "TRAINING_JOB_NAME" "job-new"
+assert_eq "s3://demo/new.tar.gz" "${MODEL_ARTIFACT_S3_URI}" "save_state_var preserves caller variable"
+save_state_var "MODEL_ARTIFACT_S3_URI" "${MODEL_ARTIFACT_S3_URI}"
 load_state
 assert_eq "1" "${STATE_SCHEMA_VERSION}" "state schema version"
 assert_eq "demo-ml-artifacts-1234abcd" "${ARTIFACTS_BUCKET}" "saved bucket"
-assert_eq "s3://demo/model.tar.gz" "${MODEL_ARTIFACT_S3_URI}" "saved model uri"
+assert_eq "s3://demo/new.tar.gz" "${MODEL_ARTIFACT_S3_URI}" "saved model uri"
 
 # 2. Bad state schema version fails fast
 printf 'STATE_SCHEMA_VERSION=99\n' >"${STATE_FILE}"

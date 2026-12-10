@@ -14,7 +14,7 @@ validate_project_name "${PROJECT_NAME}"
 MODE="${1:-full}"
 STORAGE_STACK="${PROJECT_NAME}-storage"
 APP_STACK="${PROJECT_NAME}-app"
-ENDPOINT_NAME="${ENDPOINT_NAME:-${PROJECT_NAME}-sentiment-endpoint}"
+ENDPOINT_NAME="${ENDPOINT_NAME:-${PROJECT_NAME}-inference-endpoint}"
 
 TMP_PARAMS_FILES=()
 cleanup_temp_files() {

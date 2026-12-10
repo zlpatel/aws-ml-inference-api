@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AWS ML Sentiment Inference</title>
+  <title>AWS ML Support Ticket Triage API</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div>
-        <h1>Sentiment Inference API</h1>
+        <h1>Support Ticket Triage API</h1>
         <p class="subtitle">API Gateway JWT &rarr; Private VPC Lambda &rarr; PrivateLink &rarr; SageMaker BlazingText</p>
       </div>
       <div class="auth-controls">
@@ -32,39 +32,42 @@
 
     <section id="error-banner" class="banner banner-error" role="alert" aria-live="assertive" hidden></section>
 
-    <section class="card" aria-labelledby="analyze-heading">
-      <h2 id="analyze-heading">Analyze Text Sentiment</h2>
-      <p class="helper-text">Sign in with Cognito (or Google IdP if enabled) to send an authenticated <code>POST /predict</code> request.</p>
+    <section class="card" aria-labelledby="triage-heading">
+      <h2 id="triage-heading">Classify Support Ticket</h2>
+      <p class="helper-text">Sign in with Cognito (or Google IdP if enabled) to send an authenticated <code>POST /predict</code> request and route tickets across 27 intents &amp; 11 support queues.</p>
 
-      <div class="sample-row" aria-label="Sample text presets">
+      <div class="sample-row" aria-label="Sample support ticket presets">
         <span class="sample-label">Samples:</span>
-        <button type="button" class="btn btn-chip" data-sample="positive">Positive</button>
-        <button type="button" class="btn btn-chip" data-sample="negative">Negative</button>
-        <button type="button" class="btn btn-chip" data-sample="mixed">Nuanced</button>
+        <button type="button" class="btn btn-chip" data-sample="refund">Refund</button>
+        <button type="button" class="btn btn-chip" data-sample="cancel">Cancel Order</button>
+        <button type="button" class="btn btn-chip" data-sample="payment">Payment Issue</button>
       </div>
 
       <form id="predict-form" novalidate>
-        <label for="review-input" class="field-label">Input Text</label>
+        <label for="ticket-input" class="field-label">Customer Message</label>
         <textarea
-          id="review-input"
+          id="ticket-input"
           name="text"
           rows="5"
           maxlength="2000"
-          placeholder="Enter a review or feedback snippet (up to 2,000 characters)..."
+          placeholder="Describe the customer issue or inquiry (up to 2,000 characters)..."
           required
         ></textarea>
 
         <div class="form-footer">
           <span id="char-count" class="char-count">0 / 2000</span>
-          <button id="submit-btn" type="submit" class="btn btn-primary">Analyze Sentiment</button>
+          <button id="submit-btn" type="submit" class="btn btn-primary">Classify Ticket</button>
         </div>
       </form>
     </section>
 
     <section id="result-card" class="card" aria-labelledby="result-heading" aria-live="polite" hidden>
       <div class="result-header">
-        <h2 id="result-heading">Prediction Result</h2>
-        <span id="sentiment-badge" class="sentiment-badge">--</span>
+        <h2 id="result-heading">Triage Result</h2>
+        <div class="badge-group">
+          <span id="category-badge" class="category-badge">--</span>
+          <span id="intent-badge" class="intent-badge">--</span>
+        </div>
       </div>
 
       <div class="metric-row">
@@ -77,18 +80,27 @@
 
       <dl class="meta-grid">
         <div>
-          <dt>Latency</dt>
-          <dd id="latency-value">-- ms</dd>
+          <dt>Primary Intent</dt>
+          <dd id="intent-value">--</dd>
         </div>
         <div>
-          <dt>Raw Label</dt>
-          <dd id="raw-label-value">--</dd>
+          <dt>Routing Queue</dt>
+          <dd id="category-value">--</dd>
+        </div>
+        <div>
+          <dt>Latency</dt>
+          <dd id="latency-value">-- ms</dd>
         </div>
         <div>
           <dt>Request ID</dt>
           <dd id="request-id-value">--</dd>
         </div>
       </dl>
+
+      <div class="top-k-section">
+        <h3 class="top-k-heading">Top 3 Predictions</h3>
+        <ul id="top-predictions-list" class="top-k-list"></ul>
+      </div>
 
       <details class="raw-details">
         <summary>Raw JSON Response</summary>

@@ -141,38 +141,42 @@ assert body.get("status") == "suspended", f"Unexpected 503 payload: {body}"
 print("[INFO] PASS 503 payload status=suspended")
 PY
   else
-    # 2a. Positive sample (movie-neutral phrasing)
-    local code_pos
-    code_pos="$(curl -s -o "${resp_file}" -w '%{http_code}' -X POST "${api_url}/predict" \
+    # 2a. Refund ticket sample
+    local code_refund
+    code_refund="$(curl -s -o "${resp_file}" -w '%{http_code}' -X POST "${api_url}/predict" \
       -H 'Content-Type: application/json' \
       -H "Authorization: Bearer ${id_token}" \
-      -d '{"text":"Brilliant storytelling, memorable performances, and deeply satisfying from start to finish."}')"
-    assert_http_code "200" "${code_pos}" "Authenticated positive POST /predict"
-    python3 - "${resp_file}" "POSITIVE" <<'PY'
+      -d '{"text":"I returned my package last week and still need a refund, how do I get my money back?"}')"
+    assert_http_code "200" "${code_refund}" "Authenticated refund POST /predict"
+    python3 - "${resp_file}" "REFUND" <<'PY'
 import json, pathlib, sys
 body = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 expected = sys.argv[2]
-assert body.get("sentiment") == expected, f"Expected {expected}, got {body}"
+assert body.get("category") == expected, f"Expected category {expected}, got {body}"
+assert isinstance(body.get("intent"), str) and body["intent"], f"Missing intent: {body}"
+assert isinstance(body.get("top_predictions"), list) and len(body["top_predictions"]) >= 1, f"Missing top_predictions: {body}"
 conf = float(body.get("confidence", -1))
 assert 0.0 <= conf <= 1.0, f"Invalid confidence: {conf}"
-print(f"[INFO] PASS Prediction={body['sentiment']} confidence={conf}")
+print(f"[INFO] PASS Prediction={body['category']}/{body['intent']} confidence={conf}")
 PY
 
-    # 2b. Negative sample (movie-neutral phrasing)
-    local code_neg
-    code_neg="$(curl -s -o "${resp_file}" -w '%{http_code}' -X POST "${api_url}/predict" \
+    # 2b. Cancel order ticket sample
+    local code_order
+    code_order="$(curl -s -o "${resp_file}" -w '%{http_code}' -X POST "${api_url}/predict" \
       -H 'Content-Type: application/json' \
       -H "Authorization: Bearer ${id_token}" \
-      -d '{"text":"Terrible execution, painfully dull, and an utter disappointment from beginning to end."}')"
-    assert_http_code "200" "${code_neg}" "Authenticated negative POST /predict"
-    python3 - "${resp_file}" "NEGATIVE" <<'PY'
+      -d '{"text":"I need assistance canceling my recent order"}')"
+    assert_http_code "200" "${code_order}" "Authenticated order POST /predict"
+    python3 - "${resp_file}" "ORDER" <<'PY'
 import json, pathlib, sys
 body = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
 expected = sys.argv[2]
-assert body.get("sentiment") == expected, f"Expected {expected}, got {body}"
+assert body.get("category") == expected, f"Expected category {expected}, got {body}"
+assert isinstance(body.get("intent"), str) and body["intent"], f"Missing intent: {body}"
+assert isinstance(body.get("top_predictions"), list) and len(body["top_predictions"]) >= 1, f"Missing top_predictions: {body}"
 conf = float(body.get("confidence", -1))
 assert 0.0 <= conf <= 1.0, f"Invalid confidence: {conf}"
-print(f"[INFO] PASS Prediction={body['sentiment']} confidence={conf}")
+print(f"[INFO] PASS Prediction={body['category']}/{body['intent']} confidence={conf}")
 PY
   fi
 

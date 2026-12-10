@@ -51,9 +51,9 @@ Checks:
 | :--- | :--- |
 | **Cognito Hosted UI Login (OAuth2 PKCE)** | ![Cognito Login](images/01-cognito-login.png) |
 | **Authenticated CloudFront SPA** | ![Authenticated UI](images/02-authenticated-ui.png) |
-| **Positive Prediction (`31.32 ms`, `84%` confidence)** | ![Positive Prediction](images/03-prediction-positive.png) |
-| **Negative Prediction (`133.68 ms`, `99%` confidence)** | ![Negative Prediction](images/04-prediction-negative.png) |
-| **Nuanced Input Prediction (`147.63 ms`, `87.3%` confidence)** | ![Nuanced Prediction](images/05-prediction-nuanced.png) |
+| **Refund Ticket Triage (`REFUND / track_refund`, `80.6%`, `152.46 ms`)** | ![Refund Triage](images/03-triage-refund.png) |
+| **Cancel Order Triage (`ORDER / cancel_order`, `71.3%`, cold start)** | ![Cancel Order Triage](images/04-triage-cancel.png) |
+| **Payment Issue Triage (`PAYMENT / check_payment_methods`, `58.8%`, `35.87 ms` warm)** | ![Payment Issue Triage](images/05-triage-payment.png) |
 
 ---
 

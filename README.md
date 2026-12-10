@@ -10,7 +10,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for Well-Architected tradeoffs 
 
 ## Live UI Preview
 
-![Live Sentiment Inference Prediction](docs/images/03-prediction-positive.png)
+![Live Support Ticket Triage Prediction](docs/images/03-triage-refund.png)
 
 ## Quickstart
 
